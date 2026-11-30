@@ -1,0 +1,16 @@
+{
+  "domain": "bjs_gas_prices",
+  "name": "BJ's Gas Prices",
+  "codeowners": [
+    "@brylee123"
+  ],
+  "config_flow": true,
+  "documentation": "https://github.com/brylee123/bjs-gas-prices",
+  "integration_type": "service",
+  "iot_class": "cloud_polling",
+  "issue_tracker": "https://github.com/brylee123/bjs-gas-prices/issues",
+  "requirements": [
+    "bjs-gas-price-client==0.3.0"
+  ],
+  "version": "0.3.0"
+}

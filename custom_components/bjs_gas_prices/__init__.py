@@ -1,0 +1,41 @@
+"""Track BJ's gas prices from a station page."""
+
+from urllib.parse import urlsplit
+
+from bjs_gas_price_client import InvalidStationURL, normalize_station_url
+
+from homeassistant.const import CONF_URL, Platform
+from homeassistant.core import HomeAssistant
+
+from .coordinator import BjsConfigEntry, BjsGasPriceCoordinator
+
+_PLATFORMS = (Platform.SENSOR,)
+
+
+async def async_setup_entry(hass: HomeAssistant, entry: BjsConfigEntry) -> bool:
+    """Fetch the first update and set up the station sensors."""
+    coordinator = BjsGasPriceCoordinator(hass, entry)
+    await coordinator.async_config_entry_first_refresh()
+    entry.runtime_data = coordinator
+    await hass.config_entries.async_forward_entry_setups(entry, _PLATFORMS)
+    return True
+
+
+async def async_unload_entry(hass: HomeAssistant, entry: BjsConfigEntry) -> bool:
+    """Unload the sensors for a station."""
+    return await hass.config_entries.async_unload_platforms(entry, _PLATFORMS)
+
+async def async_migrate_entry(hass: HomeAssistant, entry: BjsConfigEntry) -> bool:
+    """Move existing preview entries to the official BJ's endpoint."""
+    if entry.version != 1 or not entry.unique_id:
+        return False
+    club_id = entry.unique_id
+    slug = urlsplit(entry.data[CONF_URL]).path.rstrip("/").rsplit("/", 1)[-1]
+    try:
+        url = normalize_station_url(f"https://www.bjs.com/cl/{slug}/{club_id}/")
+    except InvalidStationURL:
+        return False
+    hass.config_entries.async_update_entry(
+        entry, data={**entry.data, CONF_URL: url}, version=2
+    )
+    return True

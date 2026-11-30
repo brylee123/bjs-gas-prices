@@ -1,0 +1,62 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Add a BJ's gas station",
+        "menu_options": {
+          "browse": "Browse by state",
+          "url": "Paste a club URL"
+        }
+      },
+      "url": {
+        "title": "Add a BJ's gas station",
+        "description": "Find your location in the BJ's Club Locator and paste its club page URL, such as https://www.bjs.com/cl/east-rutherford/0008/.",
+        "data": {
+          "url": "Station URL"
+        }
+      },
+      "browse": {
+        "title": "Choose a state",
+        "data": {
+          "state": "State"
+        }
+      },
+      "club": {
+        "title": "Choose a club",
+        "description": "Choose a club in {state}. BJ's directory includes clubs that may not sell fuel.",
+        "data": {
+          "club": "Club"
+        }
+      },
+      "directory_unavailable": {
+        "title": "Club directory unavailable",
+        "description": "The BJ's Club Locator could not be loaded. You can retry or paste an official club URL.",
+        "menu_options": {
+          "browse": "Retry club directory",
+          "url": "Paste a club URL"
+        }
+      }
+    },
+    "error": {
+      "invalid_url": "Enter an HTTPS BJ's club page URL containing a club number.",
+      "no_prices": "BJ's returned no readable fuel prices for this club.",
+      "cannot_connect": "Could not reach the BJ's fuel price service. Try again later."
+    },
+    "abort": {
+      "already_configured": "This station is already configured."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "regular": {
+        "name": "Regular unleaded price"
+      },
+      "premium": {
+        "name": "Premium unleaded price"
+      },
+      "diesel": {
+        "name": "Diesel price"
+      }
+    }
+  }
+}
