@@ -118,6 +118,7 @@ class BjsGasPricesConfigFlow(ConfigFlow, domain=DOMAIN):
         return self.async_show_form(
             step_id="url",
             data_schema=self.add_suggested_values_to_schema(_URL_SCHEMA, user_input),
+            description_placeholders={"example_url": "https://www.bjs.com/cl/east-rutherford/0008/"},
             errors=errors,
         )
 

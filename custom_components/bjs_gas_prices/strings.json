@@ -10,7 +10,7 @@
       },
       "url": {
         "title": "Add a BJ's gas station",
-        "description": "Find your location in the BJ's Club Locator and paste its club page URL, such as https://www.bjs.com/cl/east-rutherford/0008/.",
+        "description": "Find your location in the BJ's Club Locator and paste its club page URL, such as {example_url}.",
         "data": {
           "url": "Station URL"
         }
