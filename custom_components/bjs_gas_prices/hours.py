@@ -15,6 +15,9 @@ from homeassistant.util import dt as dt_util
 
 from .const import DOMAIN
 
+_FIRST_RETRY_SECONDS = 30
+_MAX_RETRY_SECONDS = 3600
+
 
 class FuelHoursCoordinator(DataUpdateCoordinator[FuelHours]):
     """Fetch the schedule daily and update entity states at opening and closing."""
@@ -33,6 +36,7 @@ class FuelHoursCoordinator(DataUpdateCoordinator[FuelHours]):
         self._url = entry.data.get(CONF_URL)
         self._club_name = entry.data.get(CONF_NAME)
         self._cancel_transition = None
+        self._retry_seconds = _FIRST_RETRY_SECONDS
         entry.async_on_unload(self._async_cancel_transition)
 
     @property
@@ -49,8 +53,11 @@ class FuelHoursCoordinator(DataUpdateCoordinator[FuelHours]):
                 self._club_id, url=self._url, name=self._club_name
             )
         except GasPriceError as err:
-            raise UpdateFailed(str(err)) from err
+            retry_seconds = self._retry_seconds
+            self._retry_seconds = min(retry_seconds * 2, _MAX_RETRY_SECONDS)
+            raise UpdateFailed(str(err), retry_after=retry_seconds) from err
 
+        self._retry_seconds = _FIRST_RETRY_SECONDS
         self._async_schedule_transition(hours)
         return hours
 
