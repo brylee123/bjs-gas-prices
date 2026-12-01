@@ -10,9 +10,11 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import CONF_NAME, CONF_URL
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
+from homeassistant.helpers.device_registry import DeviceEntryType, DeviceInfo
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
 from .const import CONF_CLUB, DOMAIN, UPDATE_INTERVAL
+from .hours import FuelHoursCoordinator
 
 type BjsConfigEntry = ConfigEntry[BjsGasPriceCoordinator]
 
@@ -32,6 +34,17 @@ class BjsGasPriceCoordinator(DataUpdateCoordinator[StationPrices]):
         self._data = entry.data
         self._club_id = entry.unique_id
         self._client = GasPriceClient(async_get_clientsession(hass))
+        self.hours = FuelHoursCoordinator(hass, entry)
+
+    @property
+    def station_device_info(self) -> DeviceInfo:
+        return DeviceInfo(
+            identifiers={(DOMAIN, self.data.club_id)},
+            name=self.data.name,
+            entry_type=DeviceEntryType.SERVICE,
+            configuration_url=self._data.get(CONF_URL)
+            or "https://www.bjs.com/clubLocatorDetail/",
+        )
 
     async def _async_update_data(self) -> StationPrices:
         """Refresh all prices and reject a station identity change."""

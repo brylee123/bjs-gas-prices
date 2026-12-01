@@ -9,7 +9,7 @@ from homeassistant.core import HomeAssistant
 
 from .coordinator import BjsConfigEntry, BjsGasPriceCoordinator
 
-_PLATFORMS = (Platform.SENSOR,)
+_PLATFORMS = (Platform.SENSOR, Platform.BINARY_SENSOR)
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: BjsConfigEntry) -> bool:
@@ -18,6 +18,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: BjsConfigEntry) -> bool:
     await coordinator.async_config_entry_first_refresh()
     entry.runtime_data = coordinator
     await hass.config_entries.async_forward_entry_setups(entry, _PLATFORMS)
+    entry.async_create_background_task(
+        hass, coordinator.hours.async_refresh(), "BJ's fuel hours first refresh"
+    )
     return True
 
 

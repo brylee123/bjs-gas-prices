@@ -1,6 +1,7 @@
 """Set up a station from BJ's directory or a club URL."""
 
 from bjs_gas_price_client import (
+    Club,
     ClubState,
     GasPriceClient,
     GasPriceError,
@@ -45,6 +46,8 @@ class BjsGasPricesConfigFlow(ConfigFlow, domain=DOMAIN):
     def __init__(self) -> None:
         self._states: dict[str, ClubState] = {}
         self._state: ClubState | None = None
+        self._fuel_clubs: tuple[Club, ...] = ()
+        self._all_clubs_checked = False
 
     async def async_step_user(
         self, user_input: dict[str, str] | None = None
@@ -64,6 +67,14 @@ class BjsGasPricesConfigFlow(ConfigFlow, domain=DOMAIN):
 
         if user_input is not None:
             self._state = self._states[user_input[CONF_STATE]]
+            client = GasPriceClient(async_get_clientsession(self.hass))
+            self._fuel_clubs, self._all_clubs_checked = await client.async_filter_fuel_clubs(
+                self._state.clubs
+            )
+            if not self._fuel_clubs:
+                if not self._all_clubs_checked:
+                    return await self.async_step_directory_unavailable()
+                return await self.async_step_no_fuel_clubs()
             return await self.async_step_club()
 
         options = [
@@ -81,12 +92,18 @@ class BjsGasPricesConfigFlow(ConfigFlow, domain=DOMAIN):
             step_id="directory_unavailable", menu_options=["browse", "url"]
         )
 
+    async def async_step_no_fuel_clubs(self) -> ConfigFlowResult:
+        """Offer another state or URL when a state has no listed fuel prices."""
+        return self.async_show_menu(
+            step_id="no_fuel_clubs", menu_options=["browse", "url"]
+        )
+
     async def async_step_club(
         self, user_input: dict[str, str] | None = None
     ) -> ConfigFlowResult:
         state = self._state
         assert state is not None
-        clubs = {club.number: club for club in state.clubs}
+        clubs = {club.number: club for club in self._fuel_clubs}
         errors = {}
         if user_input is not None:
             club = clubs[user_input[CONF_CLUB]]
@@ -101,11 +118,17 @@ class BjsGasPricesConfigFlow(ConfigFlow, domain=DOMAIN):
             for club in sorted(clubs.values(), key=lambda club: club.name.casefold())
         ]
         return self.async_show_form(
-            step_id="club",
+            step_id="club" if self._all_clubs_checked else "club_partial",
             data_schema=vol.Schema({vol.Required(CONF_CLUB): _dropdown(options)}),
             description_placeholders={"state": state.name},
             errors=errors,
         )
+
+    async def async_step_club_partial(
+        self, user_input: dict[str, str] | None = None
+    ) -> ConfigFlowResult:
+        """Accept a club selection from a partial lookup."""
+        return await self.async_step_club(user_input)
 
     async def async_step_url(
         self, user_input: dict[str, str] | None = None

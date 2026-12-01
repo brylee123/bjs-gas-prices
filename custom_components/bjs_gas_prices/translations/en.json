@@ -23,16 +23,31 @@
       },
       "club": {
         "title": "Choose a club",
-        "description": "Choose a club in {state}. BJ's directory includes clubs that may not sell fuel.",
+        "description": "Choose a club in {state} with a price published by BJ’s.",
         "data": {
           "club": "Club"
         }
       },
       "directory_unavailable": {
         "title": "Club directory unavailable",
-        "description": "The BJ's Club Locator could not be loaded. You can retry or paste an official club URL.",
+        "description": "BJ’s club or fuel price data could not be loaded. You can retry or paste an official club URL.",
         "menu_options": {
           "browse": "Retry club directory",
+          "url": "Paste a club URL"
+        }
+      },
+      "club_partial": {
+        "title": "Choose a club",
+        "description": "Some clubs in {state} could not be checked. To add a missing club, paste its official BJ’s club URL.",
+        "data": {
+          "club": "Club"
+        }
+      },
+      "no_fuel_clubs": {
+        "title": "No clubs with fuel prices",
+        "description": "BJ’s returned no published fuel prices for clubs in this state.",
+        "menu_options": {
+          "browse": "Choose another state",
           "url": "Paste a club URL"
         }
       }
@@ -56,6 +71,17 @@
       },
       "diesel": {
         "name": "Diesel price"
+      },
+      "next_opening": {
+        "name": "Next opening"
+      },
+      "next_closing": {
+        "name": "Next closing"
+      }
+    },
+    "binary_sensor": {
+      "station_open": {
+        "name": "Fuel station open"
       }
     }
   }

@@ -1,17 +1,16 @@
 """Numeric price sensors for the three fuel grades."""
 
+from datetime import datetime
 from decimal import Decimal
 from typing import Literal
 
-from homeassistant.components.sensor import SensorEntity, SensorStateClass
-from homeassistant.const import CONF_URL
+from homeassistant.components.sensor import SensorDeviceClass, SensorEntity, SensorStateClass
 from homeassistant.core import HomeAssistant
-from homeassistant.helpers.device_registry import DeviceEntryType, DeviceInfo
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
-from .const import DOMAIN
 from .coordinator import BjsConfigEntry, BjsGasPriceCoordinator
+from .hours import FuelHoursEntity
 
 type Fuel = Literal["regular", "premium", "diesel"]
 _FUELS: tuple[Fuel, ...] = ("regular", "premium", "diesel")
@@ -25,8 +24,11 @@ async def async_setup_entry(
 ) -> None:
     """Add one sensor for each fuel grade."""
     async_add_entities(
-        FuelPriceSensor(entry.runtime_data, entry.data.get(CONF_URL), fuel)
+        FuelPriceSensor(entry.runtime_data, fuel)
         for fuel in _FUELS
+    )
+    async_add_entities(
+        [FuelTimeSensor(entry, "next_opening", 1), FuelTimeSensor(entry, "next_closing", 2)]
     )
 
 
@@ -40,19 +42,14 @@ class FuelPriceSensor(CoordinatorEntity[BjsGasPriceCoordinator], SensorEntity):
     _attr_icon = "mdi:gas-station"
 
     def __init__(
-        self, coordinator: BjsGasPriceCoordinator, url: str | None, fuel: Fuel
+        self, coordinator: BjsGasPriceCoordinator, fuel: Fuel
     ) -> None:
         super().__init__(coordinator)
         station = coordinator.data
         self._fuel = fuel
         self._attr_translation_key = fuel
         self._attr_unique_id = f"{station.club_id}_{fuel}"
-        self._attr_device_info = DeviceInfo(
-            identifiers={(DOMAIN, station.club_id)},
-            name=station.name,
-            entry_type=DeviceEntryType.SERVICE,
-            configuration_url=url or "https://www.bjs.com/clubLocatorDetail/",
-        )
+        self._attr_device_info = coordinator.station_device_info
 
     @property
     def available(self) -> bool:
@@ -61,3 +58,16 @@ class FuelPriceSensor(CoordinatorEntity[BjsGasPriceCoordinator], SensorEntity):
     @property
     def native_value(self) -> Decimal | None:
         return getattr(self.coordinator.data, self._fuel)
+
+class FuelTimeSensor(FuelHoursEntity, SensorEntity):
+    """Report the next opening or closing from the published schedule."""
+
+    _attr_device_class = SensorDeviceClass.TIMESTAMP
+
+    def __init__(self, entry: BjsConfigEntry, key: str, status_index: Literal[1, 2]) -> None:
+        super().__init__(entry, key)
+        self._status_index = status_index
+
+    @property
+    def native_value(self) -> datetime | None:
+        return self.coordinator.status[self._status_index]

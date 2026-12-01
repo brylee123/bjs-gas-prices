@@ -10,7 +10,7 @@
   "iot_class": "cloud_polling",
   "issue_tracker": "https://github.com/brylee123/bjs-gas-prices/issues",
   "requirements": [
-    "bjs-gas-price-client==0.3.0"
+    "bjs-gas-price-client==0.4.0"
   ],
-  "version": "0.3.0"
+  "version": "0.4.0"
 }
