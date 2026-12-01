@@ -14,3 +14,17 @@ jobs:
       - uses: hacs/action@1ebf01c408f29afcb6406bd431bc98fd8cbb15aa
         with:
           category: integration
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Run integration tests on Home Assistant
+        run: |
+          version=$(jq -r .homeassistant hacs.json)
+          mapfile -t requirements < <(jq -r '.requirements[]' custom_components/bjs_gas_prices/manifest.json)
+          docker run --rm --volume "$PWD:/workspace:ro" --workdir /workspace \
+            --entrypoint /bin/sh "ghcr.io/home-assistant/home-assistant:$version" \
+            -ec 'python -m pip install --disable-pip-version-check "$@"
+                 exec python -m unittest discover -s tests -v' sh "${requirements[@]}"
