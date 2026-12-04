@@ -8,10 +8,13 @@ from bjs_gas_price_client import InvalidStationURL, normalize_station_url
 from homeassistant.components.http import StaticPathConfig
 from homeassistant.const import CONF_URL, Platform
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.typing import ConfigType
 
-from .const import FUEL_ENTITY_PICTURE
+from .const import DOMAIN, FUEL_ENTITY_PICTURE
 from .coordinator import BjsConfigEntry, BjsGasPriceCoordinator
+
+CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
 _PLATFORMS = (Platform.SENSOR, Platform.BINARY_SENSOR)
 
