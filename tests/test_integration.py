@@ -21,13 +21,21 @@ from bjs_gas_price_client import (
 from homeassistant import loader
 from homeassistant.bootstrap import async_from_config_dict
 from homeassistant.config_entries import ConfigEntryState
-from homeassistant.const import CONF_NAME, CONF_URL, STATE_OFF, STATE_ON, STATE_UNAVAILABLE
+from homeassistant.const import (
+    ATTR_UNIT_OF_MEASUREMENT,
+    CONF_NAME,
+    CONF_URL,
+    STATE_OFF,
+    STATE_ON,
+    STATE_UNAVAILABLE,
+)
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.helpers import entity_registry
 from homeassistant.helpers.event import async_track_state_change_event
 
 from custom_components.bjs_gas_prices.const import CONF_CLUB, CONF_STATE, DOMAIN
+from custom_components.bjs_gas_prices.recorder import async_custom_equivalent_units
 
 CLUB_URL = "https://www.bjs.com/cl/east-rutherford/0008/"
 CLUB = Club("8", "East Rutherford")
@@ -108,6 +116,19 @@ class TestBjsGasPrices(unittest.IsolatedAsyncioTestCase):
         self.get_station.assert_awaited_with(expected_url)
         regular_id = self.entity_id("sensor", "regular", station.club_id)
         self.assertEqual(self.hass.states.get(regular_id).state, "3.459")
+        price_ids = [
+            self.entity_id("sensor", grade, station.club_id)
+            for grade in ("regular", "premium", "diesel")
+        ]
+        for entity_id in price_ids:
+            self.assertEqual(
+                self.hass.states.get(entity_id).attributes[ATTR_UNIT_OF_MEASUREMENT],
+                "USD/gallon",
+            )
+        self.assertEqual(
+            async_custom_equivalent_units(self.hass),
+            {entity_id: {"USD/gal": "USD/gallon"} for entity_id in price_ids},
+        )
 
     async def test_setup_by_state_and_club(self):
         clubs = (CLUB, CLUB_WITHOUT_FUEL)

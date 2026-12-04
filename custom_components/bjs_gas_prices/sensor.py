@@ -9,11 +9,10 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
+from .const import FUEL_GRADES, FUEL_PRICE_UNIT, Fuel
 from .coordinator import BjsConfigEntry, BjsGasPriceCoordinator
 from .hours import FuelHoursEntity
 
-type Fuel = Literal["regular", "premium", "diesel"]
-_FUELS: tuple[Fuel, ...] = ("regular", "premium", "diesel")
 PARALLEL_UPDATES = 0
 
 
@@ -25,7 +24,7 @@ async def async_setup_entry(
     """Add one sensor for each fuel grade."""
     async_add_entities(
         FuelPriceSensor(entry.runtime_data, fuel)
-        for fuel in _FUELS
+        for fuel in FUEL_GRADES
     )
     async_add_entities(
         [FuelTimeSensor(entry, "next_opening", 1), FuelTimeSensor(entry, "next_closing", 2)]
@@ -36,7 +35,7 @@ class FuelPriceSensor(CoordinatorEntity[BjsGasPriceCoordinator], SensorEntity):
     """Show a station's published price for one grade."""
 
     _attr_has_entity_name = True
-    _attr_native_unit_of_measurement = "USD/gal"
+    _attr_native_unit_of_measurement = FUEL_PRICE_UNIT
     _attr_state_class = SensorStateClass.MEASUREMENT
     _attr_suggested_display_precision = 3
     _attr_icon = "mdi:gas-station"

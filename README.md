@@ -31,7 +31,7 @@ Go to **Settings → Devices & services → Add integration → BJ’s Gas Price
 
 ## Sensors and updates
 
-Each club gets a device with numeric regular, premium, and diesel price sensors in USD per gallon. The display defaults to three decimal places. All three sensors refresh together once an hour. A grade without a published price is unavailable.
+Each club gets a device with numeric regular, premium, and diesel price sensors in `USD/gallon`. The display defaults to three decimal places. All three sensors refresh together once an hour. A grade without a published price is unavailable.
 
 The **Fuel station open** binary sensor and the **Next opening** and **Next closing** timestamp sensors use the gas department’s posted weekly hours in the club’s time zone. The integration checks for schedule changes daily and updates the entities at opening and closing without waiting for a price refresh. When a schedule fetch fails, Home Assistant retries after 30 seconds, then backs off up to one hour. The hours entities remain unavailable until a schedule is verified. A successful fetch restores the normal daily schedule check. Holiday and temporary closures may differ from the weekly schedule.
 
