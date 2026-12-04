@@ -1,15 +1,28 @@
 """Track BJ's gas prices from a station page."""
 
+from pathlib import Path
 from urllib.parse import urlsplit
 
 from bjs_gas_price_client import InvalidStationURL, normalize_station_url
 
+from homeassistant.components.http import StaticPathConfig
 from homeassistant.const import CONF_URL, Platform
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers.typing import ConfigType
 
+from .const import FUEL_ENTITY_PICTURE
 from .coordinator import BjsConfigEntry, BjsGasPriceCoordinator
 
 _PLATFORMS = (Platform.SENSOR, Platform.BINARY_SENSOR)
+
+
+async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
+    """Serve the bundled logo for all station price entities."""
+    icon_path = Path(__file__).with_name("brand") / "icon.png"
+    await hass.http.async_register_static_paths(
+        [StaticPathConfig(FUEL_ENTITY_PICTURE, str(icon_path), cache_headers=True)]
+    )
+    return True
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: BjsConfigEntry) -> bool:

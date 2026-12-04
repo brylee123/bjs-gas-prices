@@ -10,6 +10,7 @@ import unittest
 from unittest.mock import patch
 from zoneinfo import ZoneInfo
 
+from aiohttp.test_utils import TestClient, TestServer
 from bjs_gas_price_client import (
     Club,
     ClubState,
@@ -22,6 +23,7 @@ from homeassistant import loader
 from homeassistant.bootstrap import async_from_config_dict
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.const import (
+    ATTR_ENTITY_PICTURE,
     ATTR_UNIT_OF_MEASUREMENT,
     CONF_NAME,
     CONF_URL,
@@ -120,11 +122,22 @@ class TestBjsGasPrices(unittest.IsolatedAsyncioTestCase):
             self.entity_id("sensor", grade, station.club_id)
             for grade in ("regular", "premium", "diesel")
         ]
+        picture_url = "/api/bjs_gas_prices/brand/icon.png"
         for entity_id in price_ids:
-            self.assertEqual(
-                self.hass.states.get(entity_id).attributes[ATTR_UNIT_OF_MEASUREMENT],
-                "USD/gallon",
-            )
+            attributes = self.hass.states.get(entity_id).attributes
+            self.assertEqual(attributes[ATTR_UNIT_OF_MEASUREMENT], "USD/gallon")
+            self.assertEqual(attributes[ATTR_ENTITY_PICTURE], picture_url)
+
+        icon_path = (
+            Path(__file__).resolve().parents[1] / "custom_components" / DOMAIN / "brand" / "icon.png"
+        )
+        icon = await self.hass.async_add_executor_job(icon_path.read_bytes)
+        async with TestClient(TestServer(self.hass.http.app)) as client:
+            async with client.get(picture_url) as response:
+                self.assertEqual(response.status, 200)
+                self.assertEqual(response.content_type, "image/png")
+                self.assertEqual(await response.read(), icon)
+
         self.assertEqual(
             async_custom_equivalent_units(self.hass),
             {entity_id: {"USD/gal": "USD/gallon"} for entity_id in price_ids},

@@ -9,7 +9,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
-from .const import FUEL_GRADES, FUEL_PRICE_UNIT, Fuel
+from .const import FUEL_ENTITY_PICTURE, FUEL_GRADES, FUEL_PRICE_UNIT, Fuel
 from .coordinator import BjsConfigEntry, BjsGasPriceCoordinator
 from .hours import FuelHoursEntity
 
@@ -39,6 +39,7 @@ class FuelPriceSensor(CoordinatorEntity[BjsGasPriceCoordinator], SensorEntity):
     _attr_state_class = SensorStateClass.MEASUREMENT
     _attr_suggested_display_precision = 3
     _attr_icon = "mdi:gas-station"
+    _attr_entity_picture = FUEL_ENTITY_PICTURE
 
     def __init__(
         self, coordinator: BjsGasPriceCoordinator, fuel: Fuel

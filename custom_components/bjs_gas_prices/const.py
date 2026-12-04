@@ -12,3 +12,4 @@ CONF_STATE = "state"
 type Fuel = Literal["regular", "premium", "diesel"]
 FUEL_GRADES: tuple[Fuel, ...] = ("regular", "premium", "diesel")
 FUEL_PRICE_UNIT = "USD/gallon"
+FUEL_ENTITY_PICTURE = f"/api/{DOMAIN}/brand/icon.png"
